@@ -1,0 +1,2 @@
+# Python scripts
+This contains two folders. An example of extracting relevant data from related to the publication "Momentum-resolved photoelectron emission from single-crystalline graphite: From direct ejection to slow cascade electrons" (https://doi.org/10.1016/j.carbon.2026.122301) and the actual data converter to obtain HDF5 files following FAIR principles.

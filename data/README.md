@@ -1,0 +1,2 @@
+# Data
+Here, we have an example dataset as reported and obtained during a measurement with the NanoESCA instrument. Typically, the raw measurements are saved as *.tif* files together with a *.meas* and *.dat* file containing relevant metadata about instrument settings and measurement conditions. Other relevant information, regarding the experiment and the sample measured, is unfortunately missing, as a proper electronic lab notebook does not exist at the moment. 
