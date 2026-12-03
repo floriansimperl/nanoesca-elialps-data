@@ -3,14 +3,14 @@
 src/__pycache__/
 
 # Data files
-/data/07b_SCG_IDEA_RS_PE50_S05_4kV_FoV74_CA300_Zr100_HHG49-p-pol_3eV4to11eV_SUM/
-/data/13_SCG0001_RS_4kV_FoV108_CA300_3-5-11eV_SE_Xpeak_Spol_SUM/
-/data/17_SCG0001_RS_4kV_FoV108_CA300_3-5-11eV_SE_Xpeak_Ppol_SUM/
-/data/2024-02-21-SCG2-Kish_s-pol_55thHHG/
-/data/New_Experiment_full_He_I_parabola_240217_155152/
-/data/New_Experiment_full_He_II_parabola_240216_164059/
-/data/UPS_spectra_51st_HHG_s-pol_240219_162516/
-/data/UPS_spectra_51st_HHG_p-pol_240219_152834/
+/data/20251008_RS_49-HHG_s-pol/
+/data/20251008_RS_49-HHG_p-pol/
+/data/20251007_RS_49-HHG_p-pol/
+/data/20240221_55-HHG_s-pol/
+/data/20240219_UPS_s-pol/
+/data/20240219_UPS_p-pol/
+/data/20240217_He_I/
+/data/20240216_He_II/
 /data/List_of_RAW_ELI_Data_Carbon.txt
 05_nxs_out/
 
