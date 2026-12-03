@@ -1,0 +1,5 @@
+# He II alpha
+match: "*He_II_parabola*"
+instrument:
+  beam_probe:
+    incident_energy: {value: 40.81, unit: eV}

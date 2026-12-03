@@ -1,0 +1,5 @@
+# operator initials "ON" in the instrument files
+match_operator: "ON"          # quoted: a bare ON is read as boolean true by YAML
+user:
+  name: Nikolett Olah
+  orcid: https://orcid.org/0000-0002-2288-3022

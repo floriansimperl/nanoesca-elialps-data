@@ -1,0 +1,57 @@
+# ELN (pynxtools format) for the NanoESCA PEEM measurements at ELI ALPS: information that is not in the
+# instrument files. Applies to ALL measurements. Layer the files of this folder: -e eln
+# Quantities are {value, unit}; names follow the NXmpes_peem application definition.
+# Sources: experimenters; paper = Carbon 262 (2027) 122301, doi 10.1016/j.carbon.2026.122301.
+
+sample:
+  name: SCG(0001)
+  identifier: PIPLAS0001            # provisional identifier
+  chemical_formula: C
+  atom_types: C
+  physical_form: natural graphite flakes (fragments)
+  situation: vacuum
+  work_function: {value: 4.35, unit: eV}          # paper: work function of SCG(0001)
+  history:
+    sample_preparation:
+      method: >-
+        Natural graphite flakes mechanically exfoliated in air; annealed at 600 degC for 2 h in the UHV
+        preparation chamber while monitoring the residual-gas mass spectrum until H2O and other hydrocarbons
+        had desorbed (prepared once, on the first day of the measurement campaign). Surface cleanliness
+        verified by XPS, crystallographic orientation by LEED (paper).
+      description: date = first measurement day of the campaign; time of day not recorded
+  gas_pressure_env:
+    pressure_gauge:
+      measurement: pressure
+      value: {value: 1.0e-11, unit: mbar}
+      description: analysis-chamber base pressure, low 1e-11 mbar range (nominal)
+  temperature_env:
+    temperature_sensor:
+      measurement: temperature
+      value: {value: 293.15, unit: K}
+      description: room temperature, nominal (not measured)
+  bias_env:
+    voltmeter:
+      measurement: voltage
+      value: {value: 0.0, unit: V}
+      description: no bias voltage applied
+
+instrument:
+  pressure_gauge:
+    measurement: pressure
+    value: {value: 1.0e-11, unit: mbar}             # analysis-chamber base pressure (nominal)
+  beam_probe:
+    # paper, Fig. 1: both sources at a polar angle of 66 deg +- 2 deg from the surface normal
+    incident_polar_angle: {value: 66.0, unit: degree}
+    incident_polar_angle_uncertainty: {value: 2.0, unit: degree}
+  electronanalyzer:
+    collectioncolumn:
+      # 4 kV (4-4.4 kV in practice); file names / EXT module of the raw files show the initial 5-6 kV
+      extractor_voltage: {value: 4.0, unit: kV}
+      extractor_voltage_description: nominal 4 kV; actual 4-4.4 kV. File names / EXT module of the raw files may show the initial 5-6 kV setting
+
+# momentum-space measurements only (ignored for real-space images)
+data:
+  k_per_pixel: {value: 0.0043, unit: 1/angstrom}    # paper: ~0.0043 1/Angstrom per image pixel
+  k_origin_pixel: [512, 512]                        # k = 0 at pixel (x=512, y=512), zero-based
+  k_rotation: {value: 8.0, unit: degree}
+  k_rotation_description: rotate the (kx, ky) detector axes by this angle counter-clockwise to align Gamma-M with the crystal axis (image is rotated by -8 deg w.r.t. the crystal); the data themselves are not rotated

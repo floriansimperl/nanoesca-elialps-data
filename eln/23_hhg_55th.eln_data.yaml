@@ -1,0 +1,5 @@
+# photon energy = 55 x 1.203 eV
+match: "*55thHH*"
+instrument:
+  beam_probe:
+    incident_energy: {value: 66.165, unit: eV}

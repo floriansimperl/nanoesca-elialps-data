@@ -1,0 +1,5 @@
+# photon energy = harmonic order x 1.203 eV (49th); the E_PH of the instrument files is not the photon energy
+match: ["*HHG49*", "*FoV108*"]
+instrument:
+  beam_probe:
+    incident_energy: {value: 58.947, unit: eV}

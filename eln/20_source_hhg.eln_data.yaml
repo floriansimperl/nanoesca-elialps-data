@@ -1,0 +1,20 @@
+# HHG source: HR Condensed beamline, ELI ALPS (paper; https://up.eli-laser.eu/instrument/hhg-xiR2Rr)
+match: ["*HHG49*", "*FoV108*", "*XUV51st*", "*55thHH*"]
+instrument:
+  source_probe:
+    type: HHG laser
+    name: HR Condensed beamline (ELI ALPS)
+    device_information:
+      vendor: ELI ALPS
+      model: HR Condensed beamline
+    description: >-
+      HHG in argon driven by the 40 fs, 1030 nm fibre CPA laser of ELI ALPS (80 W average power, 100 kHz);
+      annular driving beam plus metallic filters remove the IR; odd harmonics selected at the
+      monochromatisation stage of the high-repetition-rate attosecond beamline; linear polarisation
+      (p or s); comb spectrum ~30-70 eV; flux ~1e10 photons/s at the sample.
+    reference: https://up.eli-laser.eu/instrument/hhg-xiR2Rr
+    frequency: {value: 1.0e+5, unit: Hz}
+    photon_rate: {value: 1.0e+10, unit: 1/s}         # photons per second at the sample
+  beam_probe:
+    incident_energy_spread: {value: 0.6, unit: eV}  # FWHM ~0.5-0.7 eV depending on harmonic
+    incident_energy_spread_description: FWHM of the selected harmonic, approx. 0.5-0.7 eV depending on harmonic order (paper); mid value stored

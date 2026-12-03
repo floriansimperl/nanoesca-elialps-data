@@ -1,0 +1,5 @@
+# operator initials "HGy" in the instrument files
+match_operator: "HGy"
+user:
+  name: Gyula Halasi
+  orcid: https://orcid.org/0000-0003-0195-9400

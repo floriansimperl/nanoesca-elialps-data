@@ -1,0 +1,281 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="nxdlformat.xsl"?>
+<!--
+# NXmpes_peem - application definition for energy-filtered PEEM at the NanoESCA end station of ELI ALPS.
+# Extends NXmpes of the FAIRmat nexus_definitions (https://github.com/FAIRmat-NFDI/nexus_definitions).
+#
+# This library is free software; you can redistribute it and/or modify it under the terms of the
+# GNU Lesser General Public License as published by the Free Software Foundation; either version 3 of
+# the License, or (at your option) any later version.
+-->
+<definition xmlns="http://definition.nexusformat.org/nxdl/3.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" category="application" type="group" name="NXmpes_peem" extends="NXmpes" xsi:schemaLocation="http://definition.nexusformat.org/nxdl/3.1 ../nxdl.xsd">
+    <doc>
+        Application definition for energy-filtered photoemission electron microscopy (PEEM) with the
+        NanoESCA (Scienta Omicron) imaging double-hemispherical energy filter at the ELI ALPS facility
+        (Szeged, Hungary), in real-space and in momentum-space (k-space, momentum microscopy) imaging mode.
+
+        One measurement is a stack of images, recorded one image per energy step
+        (data of shape [energy, rows, columns]) or a single image at one energy. The excitation source is
+        either a high-harmonic-generation (HHG) beamline (linearly polarised, s or p) or a helium discharge lamp.
+
+        The definition extends NXmpes: all NXmpes concepts keep their meaning. It adds the concepts needed
+        to describe the PEEM geometry (extractor voltage, apertures, imaging mode, field of view, momentum
+        scale/origin/rotation), the camera settings, and the provenance of the preparation of the sample.
+    </doc>
+    <group type="NXentry">
+        <field name="definition">
+            <attribute name="version"/>
+            <enumeration>
+                <item value="NXmpes_peem"/>
+            </enumeration>
+        </field>
+        <field name="method" recommended="true">
+            <doc>
+                Name of the experimental method, e.g.
+                "energy-filtered photoemission electron microscopy, real-space imaging" or
+                "energy-filtered photoemission electron microscopy, momentum-space imaging".
+            </doc>
+        </field>
+        <group type="NXuser" recommended="true">
+            <field name="ORCID" recommended="true"/>
+        </group>
+        <group type="NXinstrument">
+            <field name="name" type="NX_CHAR">
+                <doc>Name of the instrument, "NanoESCA".</doc>
+            </field>
+            <group name="source_probe" type="NXsource" recommended="true">
+                <field name="type" type="NX_CHAR">
+                    <doc>Type of the probe source. At the NanoESCA of ELI ALPS either the HHG beamline or the helium lamp.</doc>
+                    <enumeration>
+                        <item value="HHG laser"/>
+                        <item value="UV lamp"/>
+                    </enumeration>
+                </field>
+                <field name="description" type="NX_CHAR" recommended="true">
+                    <doc>
+                        Free-text description of the source (e.g. driving laser, gas, filters, harmonic selection
+                        for the HHG beamline; model and emission lines for the helium lamp).
+                    </doc>
+                </field>
+                <field name="reference" type="NX_CHAR" optional="true">
+                    <doc>URL or DOI describing the source.</doc>
+                </field>
+                <field name="photon_rate" type="NX_FLOAT" units="NX_ANY" optional="true">
+                    <doc>
+                        Approximate number of photons per second arriving at the sample.
+                        This is a rate, not a flux density (see NXsource/flux).
+                    </doc>
+                </field>
+            </group>
+            <group name="beam_probe" type="NXbeam">
+                <field name="polarization_label" type="NX_CHAR" recommended="true">
+                    <doc>Polarisation of the probe beam in words.</doc>
+                    <enumeration>
+                        <item value="s-polarised"/>
+                        <item value="p-polarised"/>
+                        <item value="unpolarised"/>
+                    </enumeration>
+                </field>
+                <field name="incident_polar_angle" type="NX_FLOAT" units="NX_ANGLE" recommended="true">
+                    <doc>
+                        Angle of incidence of the probe beam with respect to the surface normal of the sample.
+                    </doc>
+                </field>
+                <field name="incident_polar_angle_uncertainty" type="NX_FLOAT" units="NX_ANGLE" optional="true">
+                    <doc>Uncertainty of incident_polar_angle.</doc>
+                </field>
+                <field name="incident_energy_spread_description" type="NX_CHAR" optional="true">
+                    <doc>Explanation of the value stored in incident_energy_spread.</doc>
+                </field>
+            </group>
+            <group type="NXelectronanalyzer">
+                <group type="NXcollectioncolumn">
+                    <field name="lens_mode">
+                        <doc>Imaging mode of the electron-optical column.</doc>
+                        <enumeration>
+                            <item value="real-space imaging"/>
+                            <item value="momentum-space imaging"/>
+                        </enumeration>
+                    </field>
+                    <field name="projection">
+                        <enumeration>
+                            <item value="real"/>
+                            <item value="reciprocal"/>
+                        </enumeration>
+                    </field>
+                    <field name="extractor_voltage" type="NX_FLOAT" units="NX_VOLTAGE">
+                        <doc>
+                            Voltage between the sample and the first immersion lens (nominal value).
+                        </doc>
+                    </field>
+                    <field name="extractor_voltage_description" type="NX_CHAR" optional="true">
+                        <doc>Remarks on the extractor voltage (e.g. actual range, deviations from the raw files).</doc>
+                    </field>
+                    <group name="field_aperture" type="NXaperture" optional="true">
+                        <field name="size" type="NX_NUMBER" units="NX_LENGTH"/>
+                    </group>
+                    <group name="contrast_aperture" type="NXaperture">
+                        <field name="size" type="NX_NUMBER" units="NX_LENGTH"/>
+                        <field name="position_x" type="NX_NUMBER" units="NX_ANY" optional="true">
+                            <doc>Position of the aperture along x as set in the instrument software (instrument units).</doc>
+                        </field>
+                        <field name="position_y" type="NX_NUMBER" units="NX_ANY" optional="true">
+                            <doc>Position of the aperture along y as set in the instrument software (instrument units).</doc>
+                        </field>
+                    </group>
+                    <group name="iris" type="NXaperture" recommended="true">
+                        <field name="size" type="NX_NUMBER" units="NX_LENGTH"/>
+                    </group>
+                </group>
+                <group type="NXenergydispersion">
+                    <field name="pass_energy" type="NX_FLOAT" units="NX_ENERGY"/>
+                    <field name="energy_scan_mode">
+                        <enumeration>
+                            <item value="fixed_analyzer_transmission"/>
+                            <item value="fixed_energy"/>
+                        </enumeration>
+                    </field>
+                    <group name="entrance_slit" type="NXaperture">
+                        <field name="size" type="NX_NUMBER" units="NX_LENGTH"/>
+                    </group>
+                    <group name="exit_slit" type="NXaperture">
+                        <field name="size" type="NX_NUMBER" units="NX_LENGTH"/>
+                    </group>
+                </group>
+                <group type="NXelectron_detector">
+                    <field name="dwell_time" type="NX_FLOAT" units="NX_TIME" recommended="true">
+                        <doc>Exposure (integration) time per image and scan.</doc>
+                    </field>
+                    <field name="n_scans" type="NX_INT" units="NX_UNITLESS" recommended="true">
+                        <doc>Number of scans over the energy axis that are summed/averaged in each image.</doc>
+                    </field>
+                    <field name="binning" type="NX_INT" units="NX_UNITLESS" optional="true">
+                        <doc>Pixel binning of the camera (0 or 1: none), as given by the instrument software.</doc>
+                    </field>
+                    <field name="roi_left" type="NX_INT" units="NX_UNITLESS" optional="true">
+                        <doc>Left edge of the region of interest on the camera sensor in sensor pixels.</doc>
+                    </field>
+                    <field name="roi_top" type="NX_INT" units="NX_UNITLESS" optional="true">
+                        <doc>Top edge of the region of interest on the camera sensor in sensor pixels.</doc>
+                    </field>
+                    <field name="roi_right" type="NX_INT" units="NX_UNITLESS" optional="true">
+                        <doc>Right edge of the region of interest on the camera sensor in sensor pixels.</doc>
+                    </field>
+                    <field name="roi_bottom" type="NX_INT" units="NX_UNITLESS" optional="true">
+                        <doc>Bottom edge of the region of interest on the camera sensor in sensor pixels.</doc>
+                    </field>
+                    <group name="raw_data" type="NXdata" recommended="true">
+                        <attribute name="energy_indices" type="NX_INT" optional="true"/>
+                        <field name="raw" type="NX_NUMBER" units="NX_ANY">
+                            <doc>Image stack as written by the instrument (counts), identical to /entry/data/data.</doc>
+                        </field>
+                    </group>
+                </group>
+            </group>
+        </group>
+        <group type="NXsample">
+            <field name="work_function" type="NX_FLOAT" units="NX_ENERGY" recommended="true">
+                <doc>Work function of the sample surface.</doc>
+            </field>
+            <field name="position_x" type="NX_NUMBER" units="NX_ANY" optional="true">
+                <doc>Sample position along x as set in the instrument software (instrument units).</doc>
+            </field>
+            <field name="position_y" type="NX_NUMBER" units="NX_ANY" optional="true">
+                <doc>Sample position along y as set in the instrument software (instrument units).</doc>
+            </field>
+            <group name="temperature_env" type="NXenvironment" recommended="true">
+                <group name="temperature_sensor" type="NXsensor">
+                    <field name="measurement" type="NX_CHAR">
+                        <enumeration>
+                            <item value="temperature"/>
+                        </enumeration>
+                    </field>
+                    <field name="value" type="NX_FLOAT" units="NX_TEMPERATURE"/>
+                    <field name="description" type="NX_CHAR" optional="true"/>
+                </group>
+            </group>
+            <group name="gas_pressure_env" type="NXenvironment" recommended="true">
+                <group name="pressure_gauge" type="NXsensor">
+                    <field name="measurement" type="NX_CHAR">
+                        <enumeration>
+                            <item value="pressure"/>
+                        </enumeration>
+                    </field>
+                    <field name="value" type="NX_FLOAT" units="NX_PRESSURE"/>
+                    <field name="description" type="NX_CHAR" optional="true"/>
+                </group>
+            </group>
+            <group name="bias_env" type="NXenvironment" recommended="true">
+                <group name="voltmeter" type="NXsensor">
+                    <field name="measurement" type="NX_CHAR">
+                        <enumeration>
+                            <item value="voltage"/>
+                        </enumeration>
+                    </field>
+                    <field name="value" type="NX_FLOAT" units="NX_VOLTAGE"/>
+                    <field name="description" type="NX_CHAR" optional="true"/>
+                </group>
+            </group>
+            <group name="history" type="NXhistory" recommended="true">
+                <group name="sample_preparation" type="NXactivity" recommended="true">
+                    <field name="date" type="NX_CHAR">
+                        <doc>
+                            Date of the preparation (ISO 8601, YYYY-MM-DD). Used when the time of day was not
+                            recorded; in that case start_time is omitted.
+                        </doc>
+                    </field>
+                    <field name="start_time" type="NX_DATE_TIME" optional="true"/>
+                    <field name="description" type="NX_CHAR" optional="true">
+                        <doc>Remarks on the preparation (e.g. how the date was determined).</doc>
+                    </field>
+                </group>
+            </group>
+        </group>
+        <group type="NXdata">
+            <attribute name="kx_indices" type="NX_INT" optional="true"/>
+            <attribute name="ky_indices" type="NX_INT" optional="true"/>
+            <attribute name="spatial0_indices" type="NX_INT" optional="true"/>
+            <attribute name="spatial1_indices" type="NX_INT" optional="true"/>
+            <attribute name="pixel_y_indices" type="NX_INT" optional="true"/>
+            <attribute name="pixel_x_indices" type="NX_INT" optional="true"/>
+            <field name="field_of_view" type="NX_FLOAT" units="NX_LENGTH" optional="true">
+                <doc>
+                    Width of the image in real space (full image width). Used to calibrate the spatial0/spatial1
+                    axes of real-space images.
+                </doc>
+            </field>
+            <field name="k_per_pixel" type="NX_FLOAT" units="NX_WAVENUMBER" optional="true">
+                <doc>Momentum-space sampling: k_parallel per image pixel (momentum-space images only).</doc>
+            </field>
+            <field name="k_origin_pixel" type="NX_NUMBER" units="NX_UNITLESS" optional="true">
+                <doc>
+                    Pixel position [x (column), y (row)] of k_parallel = 0 (zero-based array index) used for the
+                    kx and ky axes.
+                </doc>
+            </field>
+            <field name="k_rotation" type="NX_FLOAT" units="NX_ANGLE" optional="true">
+                <doc>
+                    Angle by which the (kx, ky) detector axes have to be rotated counter-clockwise to align them
+                    with the crystal axes (e.g. the Gamma-M direction). The image data are not rotated.
+                </doc>
+            </field>
+            <field name="k_rotation_description" type="NX_CHAR" optional="true"/>
+            <field name="k_axes_convention" type="NX_CHAR" optional="true">
+                <doc>Direction in which kx and ky increase along the image columns and rows.</doc>
+            </field>
+        </group>
+        <group name="additional_data" type="NXcollection" optional="true">
+            <doc>Data that are not part of the application definition.</doc>
+            <group name="preview" type="NXdata" optional="true">
+                <doc>
+                    Contrast-stretched 8-bit copy of the image stack for quick viewing (display only). Each image is
+                    stretched linearly between its 0.5 and 99.5 percentile; the limits are given in window_min
+                    and window_max.
+                </doc>
+                <field name="data" type="NX_UINT" units="NX_UNITLESS" optional="true"/>
+                <field name="window_min" type="NX_NUMBER" units="NX_ANY" optional="true"/>
+                <field name="window_max" type="NX_NUMBER" units="NX_ANY" optional="true"/>
+            </group>
+        </group>
+    </group>
+</definition>

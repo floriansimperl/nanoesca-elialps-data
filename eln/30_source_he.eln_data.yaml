@@ -1,0 +1,18 @@
+# Helium discharge lamp: Focus HIS 14 VUV lamp, monochromatic, largely unpolarised (paper)
+# (the "HeII-4-11eV" in the name of the measurement in the He_I folder is just the energy range scanned)
+match: ["*He_I_parabola*", "*He_II_parabola*"]
+instrument:
+  source_probe:
+    type: UV lamp
+    name: Focus HIS 14 VUV lamp
+    device_information:
+      vendor: Focus
+      model: HIS 14
+  beam_probe:
+    incident_polarization: [1.0, 0.0, 0.0, 0.0]     # unpolarised (Stokes vector)
+    polarization_label: unpolarised
+  electronanalyzer:
+    energy_resolution:                              # reported for the He-lamp measurements
+      physical_quantity: energy
+      type: estimated
+      resolution: {value: 0.010, unit: eV}

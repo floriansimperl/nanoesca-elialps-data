@@ -1,0 +1,5 @@
+# photon energy = 51 x 1.203 eV
+match: "*XUV51st*"
+instrument:
+  beam_probe:
+    incident_energy: {value: 61.353, unit: eV}
