@@ -16,36 +16,6 @@ This repository is part of the published research paper https://doi.org/10.1016/
  ```console
  >pip install uv
  ```
-# LEEM Data Analysis Scripts
-
-## Install
-```console
- >curl -LsSf https://astral.sh/uv/install.sh | sh.
- ```
-```console
- >brew install uv
- ```
- ```console
- >wget -qO- https://astral.sh/uv/install.sh | sh
- ```
- ```console
- >pip install uv
- ```
-# LEEM Data Analysis Scripts
-
-## Install
-```console
- >curl -LsSf https://astral.sh/uv/install.sh | sh.
- ```
-```console
- >brew install uv
- ```
- ```console
- >wget -qO- https://astral.sh/uv/install.sh | sh
- ```
- ```console
- >pip install uv
- ```
  and with powershell on Windows using *irm*
   ```console
  >powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
