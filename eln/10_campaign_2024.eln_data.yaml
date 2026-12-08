@@ -1,5 +1,5 @@
 # 2024 campaign (Feb 2024): sample prepared on 2024-02-16 (first measurement day)
-match: "*Kish*"
+match: ["*Kish*", "*/2024*"]
 sample:
   history:
     sample_preparation:

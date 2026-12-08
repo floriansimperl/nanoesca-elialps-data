@@ -1,5 +1,5 @@
 # 2025 campaign (Oct 2025): sample prepared on 2025-10-07 (first measurement day)
-match: "*_SCG_IDEA_RS_PE50_S05_4kV*"
+match: ["*_SCG_IDEA_RS_PE50_S05_4kV*", "*/2025*"]
 sample:
   history:
     sample_preparation:

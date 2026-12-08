@@ -2,20 +2,29 @@
 .DS_Store
 src/__pycache__/
 
+#zip files
+/20240216_He_II_nxs.zip
+/20240217_He_I_nxs.zip
+/20240219_RS_51-HHG_p-pol_nxs.zip
+/20240219_RS_51-HHG_s-pol_nxs.zip
+/20240221_RS_55-HHG_s-pol_nxs.zip
+/20240220_RS_55-HHG_p-pol_nxs.zip
+/20251007_RS_49-HHG_p-pol_nxs.zip
+/20251007_RS_49-HHG_s-pol_nxs.zip
+/20251008_RS_49-HHG_p-pol_nxs.zip
+/20251008_RS_49-HHG_s-pol_nxs.zip
+
+
 # Data files
 /data/20251008_RS_49-HHG_s-pol/
 /data/20251008_RS_49-HHG_p-pol/
 /data/20251007_RS_49-HHG_p-pol/
-/data/20240221_55-HHG_s-pol/
-/data/20240219_UPS_s-pol/
-/data/20240219_UPS_p-pol/
+/data/20240221_RS_55-HHG_s-pol/
+/data/20240220_RS_55-HHG_p-pol/
+/data/20240219_RS_51-HHG_p-pol/
+/data/20240219_RS_51-HHG_s-pol/
 /data/20240217_He_I/
 /data/20240216_He_II/
 /data/List_of_RAW_ELI_Data_Carbon.txt
 05_nxs_out/
-
-
-
-
-
 
