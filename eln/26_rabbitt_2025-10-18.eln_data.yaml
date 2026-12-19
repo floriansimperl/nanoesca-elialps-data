@@ -1,0 +1,28 @@
+# RABBITT series II (measurement 19EXPII) of 2025-10-18
+# Sources: Notes_for_RABBITT_19EXPII_181025_GyH.txt and 2025-10-18__LabBook_Gyula_RABBITTs.pdf
+match: "*59-8eV-RABBITT*"
+experiment_description: >-
+  RABBITT series II (19EXPII): 360 momentum-space images of 10 s each (about 1 s dead time in between, about
+  20 s MCP ramp-up at the start) at E-EF = 59.8 eV (space charge 0 to 0.2 eV; corresponds to 60.2 eV of the
+  2024 series with about 0.5 eV space charge). The delay is not stepped: it follows the natural thermal drift
+  of the optics, about 10 fs per hour (determined with the gas TOF). Started with -6 fs compensation, 20 min
+  after the search for time zero; the effective start is estimated as -2.7 fs. IR optical cycle 3.44 fs
+  (omega = 1.825e15 rad/s), RABBITT period 1.72 fs; about 6 oscillations are seen, clearest at the M points.
+  Default background level 49.2 to 49.8 counts.
+data:
+  delay_start: {value: -2.7, unit: fs}             # notes: c_0 = -2.7 fs, fixed
+  delay_per_image: {value: 0.0305556, unit: fs}    # 11 s per image x 10 fs / 3600 s
+instrument:
+  source_probe:
+    description: >-
+      HHG broadband XUV comb, 70 W, Zr 200 nm + Al 100 nm filters (log book).
+  beam_pump:
+    average_power: {value: 218.0, unit: mW}        # log book: IR pump power at iris 1300
+  electronanalyzer:
+    energydispersion:
+      entrance_slit:
+        # log book and measurement name (S2): slit 2; the instrument files still say 0.5
+        size: {value: 2.0, unit: mm}
+    collectioncolumn:
+      extractor_voltage: {value: 4.4, unit: kV}
+      extractor_voltage_description: 4.4 kV as set for this series (EXT module of the instrument files)

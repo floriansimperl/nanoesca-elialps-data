@@ -14,6 +14,8 @@ Input files
   .yaml / .yml   optional ELN files (pynxtools ELN format) with metadata that is not in the instrument files;
                  several files are layered in the given order (see eln/)
 The TIF images listed in the [DataSum] table are read from the folder of the .DAT/.meas file.
+For the .DAT of a ``Scan/`` folder (one [SCAN_nn] table per scan) the option ``series=True`` stacks the single scans
+of all steps of the series. Images may also lie in a sub-folder named like the .DAT/.meas file.
 Option ``image_index=i`` (``pynxtools.dataconverter.convert.convert(..., image_index=i)``) writes only image i.
 """
 
@@ -109,22 +111,57 @@ class NanoESCAReader(MultiFormatReader):
         m = core.Measurement(folder=folder, tifs=tifs, dat=self.paths.get(".dat"), meas=self.paths.get(".meas"),
                              exp=self.paths.get(".exp"),
                              name=(self.paths.get(".dat") or self.paths[".meas"]).stem)
+        scan_folder = core.is_scan_folder(m)
+        if scan_folder:  # metadata of the first step applies to the whole series
+            m.meas = m.meas or next(iter(sorted(folder.parent.glob("*.meas"))), None)
         doc, raw, rows, modules = core.build_doc(m, core.load_eln(self.eln_files))
         if not rows:
             raise ValueError("no [DataSum] table (image list) found in the .DAT/.meas file")
 
-        files = [core.resolve_tif(m, r[11] if len(r) > 11 else "", len(rows)) for r in rows]
+        if not tifs and (folder / m.name).is_dir():  # images in a sub-folder next to the .DAT/.meas
+            m.folder = folder / m.name
+            m.tifs = sorted(p for p in m.folder.iterdir() if p.suffix.lower() in (".tif", ".tiff"))
+        frames: list[dict] = []
+        energies = doc.energies
+        if scan_folder and kwargs.get("series"):  # all steps of the series in one stack
+            frames = core.scan_series(m.dat)
+            rows = [f["row"] for f in frames]
+            files = [f["file"] if f["file"].exists() else None for f in frames]
+            energies = np.array([float(r[0]) for r in rows])
+            doc.items["title"] = core.Item(m.dat.parent.parent.parent.name, kind="derived")
+        elif scan_folder:
+            files = [core.resolve_tif(m, r[11], len(rows)) for r in rows]
+            frames = [f for f in core.scan_series(m.dat) if f["file"].parent == folder]
+        else:
+            files = [core.resolve_tif(m, r[11] if len(r) > 11 else "", len(rows)) for r in rows]
         if any(f is None for f in files):
             raise ValueError("TIF images listed in the [DataSum] table were not found in " + str(folder))
+        series = bool(frames) or doc.image_series
+        coords: dict[str, tuple[np.ndarray, str | None]] = {}  # additional axes along the first dimension
+        if series:
+            coords["frame"] = (np.arange(1, len(rows) + 1), None)
+            start, per_image = (doc.items.pop(f"data/delay_{k}", None) for k in ("start", "per_image"))
+            if start and per_image:  # nominal delay from the ELN
+                coords["delay"] = (start.value + per_image.value * np.arange(len(rows)), start.units)
+        if frames:
+            for key in ("delay_step", "scan_number", "delay_stage_position"):
+                if all(f[key] is not None for f in frames):
+                    coords[key] = (np.array([f[key] for f in frames]), None)
         image_index = kwargs.get("image_index")
         if image_index is not None:  # single-image file: same metadata, one energy
             rows, files = [rows[image_index]], [files[image_index]]
+            energies = energies[[image_index]]
+            coords = {k: (v[[image_index]], u) for k, (v, u) in coords.items()}
+            if frames:
+                frames = [frames[image_index]]
+                doc.items["start_time"] = core.Item(frames[0]["step_start_time"], kind="derived")
             doc.items["title"] = core.Item(f"{doc.items['title'].value} [{files[0].stem}]", kind="derived")
             doc.items["instrument/electronanalyzer/energydispersion/energy_scan_mode"] = core.Item(
                 "fixed_energy", kind="derived")
         stack = np.stack([tifffile.imread(f) for f in files])
         n, ny, nx = stack.shape
-        energies = np.array([float(r[0]) for r in rows])
+        # first axis of the stack: energy for spectra, delay (or image number) for series at fixed energy
+        first = "delay" if "delay" in coords else "frame" if "frame" in coords else "energy"
 
         mapper = _KeyMapper(template)
         entries: dict[str, Any] = {}
@@ -155,7 +192,10 @@ class NanoESCAReader(MultiFormatReader):
         axes = core.compute_axes(doc, ny, nx)
         for name, (values, units, _long_name) in axes["datasets"].items():
             put(f"data/{name}", values, units)
-        put("data@axes", ["energy", *axes["order"]])
+        for name, (values, units) in coords.items():
+            put(f"data/{name}", values, units)
+            put(f"data@{name}_indices", 0)
+        put("data@axes", [first, *axes["order"]])
         for k, v in axes["indices"].items():
             put(f"data@{k}", v)
         put("instrument/electronanalyzer/fast_axes", axes["order"])
@@ -181,7 +221,10 @@ class NanoESCAReader(MultiFormatReader):
         put("additional_data/preview/window_min", window[:, 0], "counts")
         put("additional_data/preview/window_max", window[:, 1], "counts")
         put("additional_data/preview@signal", "data")
-        put("additional_data/preview@axes", ["energy", *axes["order"]])
+        put("additional_data/preview@axes", [first, *axes["order"]])
+        if first != "energy":
+            put(f"additional_data/preview/{first}", *coords[first])
+            put(f"additional_data/preview@{first}_indices", 0)
         put("additional_data/preview/energy", energies, "eV")
         for name, (values, units, _long_name) in axes["datasets"].items():
             put(f"additional_data/preview/{name}", values, units)
@@ -195,6 +238,8 @@ class NanoESCAReader(MultiFormatReader):
             for sec, kv in sections.items():
                 for k, v in kv.items():
                     put(f"raw_metadata/{kind}/{clean(sec)}/{clean(k)}", v)
+        if frames:
+            put("raw_metadata/datasum/step_start_time", [f["step_start_time"] for f in frames])
         for j, cname in enumerate(core.DATASUM_COLUMNS):
             col = [r[j] for r in rows]
             put(f"raw_metadata/datasum/{cname}", col if cname == "file" else np.array(col, dtype=float))

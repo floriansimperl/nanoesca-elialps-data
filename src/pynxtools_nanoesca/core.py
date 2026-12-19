@@ -48,6 +48,9 @@ GROUP_CLASSES = {
     "instrument/source_probe": "NXsource",
     "instrument/source_probe/device_information": "NXfabrication",
     "instrument/beam_probe": "NXbeam",
+    "instrument/source_pump": "NXsource",
+    "instrument/source_pump/device_information": "NXfabrication",
+    "instrument/beam_pump": "NXbeam",
     "instrument/electronanalyzer": "NXelectronanalyzer",
     "instrument/electronanalyzer/device_information": "NXfabrication",
     "instrument/electronanalyzer/collectioncolumn": "NXcollectioncolumn",
@@ -103,21 +106,28 @@ def read_text(path: Path) -> str:
 
 
 def parse_ini(path: Path) -> tuple[dict[str, dict], list[list[str]]]:
-    """Return ({section: {key: value}}, datasum_rows) of a .DAT/.meas/.exp file."""
+    """Return ({section: {key: value}}, datasum_rows) of a .DAT/.meas/.exp file.
+
+    The .DAT of a ``Scan/`` folder has one table per scan ([SCAN_01], ...) instead of [DataSum]; the rows of all
+    scans are returned, each with the scan number appended as last column."""
     sections: dict[str, dict] = {}
     rows: list[list[str]] = []
     cur: dict | None = None
     in_sum = False
+    scan = None
     for line in read_text(path).split("\n"):
         if not line.strip():
             continue
         m = re.fullmatch(r"\[(.+)\]", line.strip())
         if m:
-            in_sum = m.group(1) == "DataSum"
+            sm = re.fullmatch(r"SCAN_(\d+)", m.group(1))
+            scan = int(sm.group(1)) if sm else None
+            in_sum = m.group(1) == "DataSum" or scan is not None
             cur = sections.setdefault(m.group(1), {})
             continue
         if in_sum:
-            rows.append([c.strip().strip('"') for c in line.split("\t")])
+            row = [c.strip().strip('"') for c in line.split("\t")]
+            rows.append(row if scan is None else [*row, scan])
         elif cur is not None and "=" in line:
             k, v = line.split("=", 1)
             cur[k.strip()] = _coerce(v)
@@ -173,6 +183,38 @@ def discover(root: Path) -> list[Measurement]:
     return found
 
 
+def is_scan_folder(m: Measurement) -> bool:
+    """True for a ``Scan/`` folder holding the single scans of one step ([SCAN_nn] tables in its .DAT)."""
+    return bool(m.dat) and m.dat.parent == m.folder and "SCAN_01" in parse_ini(m.dat)[0]
+
+
+def scan_series(dat: Path) -> list[dict]:
+    """All single scans of the series that ``dat`` (``<series>/<step>/Scan/<name>.DAT``) belongs to.
+
+    Steps are ordered by acquisition time, images by scan number within a step. The delay-stage position is
+    accumulated from the stage commands of the steps (EXCOM_PARA02: absolute, EXCOM_PARA03: relative move)."""
+    steps = []
+    for d in sorted(dat.parent.parent.parent.glob("*/Scan")):
+        dats, meass = _find(d, ".dat"), _find(d.parent, ".meas")
+        if not dats:
+            raise ValueError(f"no .DAT file in {d}")
+        sections, rows = parse_ini(dats[0])
+        config = parse_ini(meass[0])[0].get("CONFIG", {}) if meass else {}
+        stamp = datetime.strptime(sections["HEAD"]["TIMESTAMP"], "%d.%m.%Y %H:%M:%S")
+        steps.append((stamp, d, rows, config))
+    frames, position = [], None
+    for step, (stamp, folder, rows, config) in enumerate(sorted(steps, key=lambda s: s[:2]), 1):
+        if config.get("EXCOM_PARA02_MODE") == 1:
+            position = config["EXCOM_PARA02_VALUE"]
+        if config.get("EXCOM_PARA03_MODE") == 1 and position is not None:
+            position += config["EXCOM_PARA03_VALUE"]
+        for r in rows:
+            frames.append({"row": r, "file": folder / r[11], "delay_step": step, "scan_number": r[-1],
+                           "delay_stage_position": position,
+                           "step_start_time": stamp.replace(tzinfo=INSTRUMENT_TZ).isoformat()})
+    return frames
+
+
 # --------------------------------------------------------------------------- #
 # Collected NeXus content with provenance
 # --------------------------------------------------------------------------- #
@@ -189,6 +231,8 @@ class Item:
 class Doc:
     items: dict[str, Item] = field(default_factory=dict)
     warnings: list[str] = field(default_factory=list)
+    energies: np.ndarray | None = None  # kinetic energy of every row of the image table
+    image_series: bool = False  # images taken one after the other at fixed energy
 
     def put(self, path, value, units=None, kind="measured", source="", note=""):
         if value is None or (isinstance(value, str) and value.strip() == ""):
@@ -345,7 +389,7 @@ def build_doc(m: Measurement, sidecar: dict) -> tuple[Doc, dict, list[list[str]]
     put(f"{ed}/pass_energy", "EPASS", "eV")
     put(f"{ed}/entrance_slit/size", "SLIT_EA1_VALUE", "mm", note="unit mm assumed")
     put(f"{ed}/exit_slit/size", "SLIT_EA2_VALUE", "mm", note="unit mm assumed")
-    n_axis = P("AXIS_N", len(rows))
+    n_axis = len(set(row_energies(rows, P))) if rows else P("AXIS_N", 0)
     doc.put(f"{ed}/energy_scan_mode", "fixed_analyzer_transmission" if n_axis > 1 else "fixed_energy",
             kind="derived", source="AXIS_N", note="constant pass energy, sample-voltage scan assumed")
     det = f"{ea}/detector"
@@ -371,7 +415,7 @@ def build_doc(m: Measurement, sidecar: dict) -> tuple[Doc, dict, list[list[str]]
     put("sample/position_y", "SAMPLE_POS_Y")
 
     # ---- calibration check of energy axis -------------------------------- #
-    energies = np.array([float(r[0]) for r in rows]) if rows else np.array([])
+    energies = row_energies(rows, P)
     start, stop, step = P("AXIS_START"), P("AXIS_STOP"), P("AXIS_STEP")
     if rows:
         if P("AXIS_N") is not None and P("AXIS_N") != len(rows):
@@ -382,7 +426,7 @@ def build_doc(m: Measurement, sidecar: dict) -> tuple[Doc, dict, list[list[str]]
                 doc.warn(f"energy axis in DataSum ({energies[0]}..{energies[-1]}) differs from "
                          f"AXIS_START/STOP ({start}..{stop}); DataSum values are used")
     axis_name = P("AXIS_NAME", "")
-    if axis_name and axis_name != "E-EF":
+    if axis_name and axis_name != "E-EF" and P("AXIS_TYPE") != 0:
         doc.warn(f"unexpected AXIS_NAME '{axis_name}'")
     # confirmed by the instrument scientist: E-EF is kinetic energy relative to the Fermi level
     doc.put("data/energy@type", "kinetic", kind="derived", source=f"AXIS_NAME='{axis_name}'")
@@ -449,8 +493,19 @@ def build_doc(m: Measurement, sidecar: dict) -> tuple[Doc, dict, list[list[str]]
     if "instrument/beam_probe/incident_energy" in over:  # E_PH of the file is superseded
         doc.warnings = [w for w in doc.warnings if not w.startswith("E_PH=")]
 
+    doc.energies = row_energies(rows, P)
+    doc.image_series = P("AXIS_TYPE") == 0 and len(rows) > 1
+
     raw = {"dat": dat_s, "meas": meas_s, "exp": exp_s}
     return doc, raw, rows, lens_modules(meas_s) or lens_modules(exp_s)
+
+
+def row_energies(rows: list, P) -> np.ndarray:
+    """Kinetic energy of every image. With AXIS_TYPE=0 (image series at fixed energy) the first column of the
+    table is only the image number; the energy is then the fixed analyser energy E_SPL."""
+    if P("AXIS_TYPE") == 0 and P("E_SPL") is not None:
+        return np.full(len(rows), float(P("E_SPL")))
+    return np.array([float(r[0]) for r in rows])
 
 
 PREVIEW_PERCENTILES = (0.5, 99.5)

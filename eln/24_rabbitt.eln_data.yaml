@@ -1,0 +1,32 @@
+# RABBITT: broadband XUV comb (HHG) as probe plus the IR driving-laser beam as pump, momentum-space images
+# at one fixed final-state energy. Values common to both RABBITT series.
+match: "*XUV-IR*"
+experiment_description: >-
+  RABBITT (reconstruction of attosecond beating by interference of two-photon transitions): momentum-space
+  images at fixed kinetic energy (E-EF) while the XUV-IR delay changes. IR optical cycle 3.44 fs, RABBITT
+  period 1.72 fs.
+instrument:
+  source_probe:
+    type: HHG laser
+    name: HR Condensed beamline (ELI ALPS)
+    device_information:
+      vendor: ELI ALPS
+      model: HR Condensed beamline
+    description: HHG broadband XUV comb (several harmonics, no single harmonic selected)
+    reference: https://up.eli-laser.eu/instrument/hhg-xiR2Rr
+    frequency: {value: 1.0e+5, unit: Hz}
+  beam_probe:
+    # ASSUMPTION, to be confirmed: nominal value as entered by the operator for the 2024 series (E_PH), close
+    # to sideband 52 (52 x 1.203 eV). The E_PH = 21.2 eV (He lamp) of the 2025 files is not applicable.
+    incident_energy: {value: 62.4, unit: eV}
+    polarization_label: p-polarised
+    incident_polarization: [1.0, 1.0, 0.0, 0.0]
+  source_pump:
+    type: Optical Laser
+    name: IR beam of the HHG driving laser (ELI ALPS)
+    probe: photon
+    associated_beam: /entry/instrument/beam_pump
+  beam_pump:
+    associated_source: /entry/instrument/source_pump
+    incident_energy: {value: 1.203, unit: eV}
+    incident_wavelength: {value: 1030.0, unit: nm}

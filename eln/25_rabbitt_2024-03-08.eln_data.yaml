@@ -1,0 +1,12 @@
+# RABBITT series of 2024-03-08 (60 delay steps x 6 scans, final-state energy 60.2 eV)
+# Source: COMMENT in 28_EXP_DS_-1--15fs-TOF.exp
+match: "*XUV-IR_60-2eV*"
+instrument:
+  source_probe:
+    description: >-
+      HHG broadband XUV comb; settings noted in the experiment file: 100 W, p-pol, IR 1000, Zr200 filter,
+      XUVmsl100, gas cell position -10200.
+  electronanalyzer:
+    collectioncolumn:
+      extractor_voltage: {value: 5.0, unit: kV}
+      extractor_voltage_description: 5 kV as set for this series (EXT module of the instrument files)

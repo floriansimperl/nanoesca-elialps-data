@@ -15,7 +15,8 @@
         (Szeged, Hungary), in real-space and in momentum-space (k-space, momentum microscopy) imaging mode.
 
         One measurement is a stack of images, recorded one image per energy step
-        (data of shape [energy, rows, columns]) or a single image at one energy. The excitation source is
+        (data of shape [energy, rows, columns]), or a series of images at one energy, e.g. a pump-probe delay
+        scan such as RABBITT (data of shape [delay or frame, rows, columns]), or a single image. The excitation source is
         either a high-harmonic-generation (HHG) beamline (linearly polarised, s or p) or a helium discharge lamp.
 
         The definition extends NXmpes: all NXmpes concepts keep their meaning. It adds the concepts needed
@@ -232,6 +233,32 @@
             </group>
         </group>
         <group type="NXdata">
+            <attribute name="frame_indices" type="NX_INT" optional="true"/>
+            <attribute name="delay_indices" type="NX_INT" optional="true"/>
+            <attribute name="delay_step_indices" type="NX_INT" optional="true"/>
+            <attribute name="scan_number_indices" type="NX_INT" optional="true"/>
+            <attribute name="delay_stage_position_indices" type="NX_INT" optional="true"/>
+            <field name="frame" type="NX_INT" units="NX_UNITLESS" optional="true">
+                <doc>Number of the image in an image series at fixed energy, in order of acquisition (from 1).</doc>
+            </field>
+            <field name="delay" type="NX_FLOAT" units="NX_TIME" optional="true">
+                <doc>
+                    Nominal pump-probe delay of each image, estimated from the ELN (start value plus constant
+                    increment per image). Not a measured delay.
+                </doc>
+            </field>
+            <field name="delay_step" type="NX_INT" units="NX_UNITLESS" optional="true">
+                <doc>Number of the delay step of each image (from 1).</doc>
+            </field>
+            <field name="scan_number" type="NX_INT" units="NX_UNITLESS" optional="true">
+                <doc>Number of the scan within the delay step.</doc>
+            </field>
+            <field name="delay_stage_position" type="NX_NUMBER" units="NX_ANY" optional="true">
+                <doc>
+                    Commanded position of the delay stage in instrument units (unit not stated in the files),
+                    accumulated from the stage commands of the instrument software.
+                </doc>
+            </field>
             <attribute name="kx_indices" type="NX_INT" optional="true"/>
             <attribute name="ky_indices" type="NX_INT" optional="true"/>
             <attribute name="spatial0_indices" type="NX_INT" optional="true"/>

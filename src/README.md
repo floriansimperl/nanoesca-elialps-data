@@ -19,6 +19,20 @@ For every measurement folder this writes `<name>.nxs` (all energies, `entry/data
 gzip-compressed) and, in the sub-folder `<name>/`, one `.nxs` per TIF image. Options: `--no-individual` (stack files
 only), `--overwrite`, `-e` (repeatable; ELN file or folder). A full run of `data/` needs several GB of disk space.
 
+### Delay series (RABBITT)
+
+```console
+uv run src/data_converter.py "data/20240308_RABBITT_XUV-IR_60-2eV" -o nexus_out -e eln --scans
+```
+
+If each step folder has `Sum/` and `Scan/` sub-folders, `--scans` converts the single scans instead of the sums:
+one stack `<series folder>.nxs` (all steps and scans, in order of acquisition) and one `.nxs` per scan. Without
+`--scans` the sums are converted as before. The axes `frame`, `delay_step`, `scan_number` and
+`delay_stage_position` (instrument units) describe the first dimension.
+
+A series recorded as one image list at fixed energy (`AXIS_TYPE = 0`, e.g. 2025-10-18) needs no flag. Its energy is
+`E_SPL`, and if the ELN gives `data/delay_start` and `data/delay_per_image` a nominal `delay` axis is written.
+
 What is needed per measurement folder: the `.TIF` images and a `.DAT` or `.meas` file with the `[DataSum]` table
 (image list) in the folder, its parent or its grandparent; an `.exp` file is optional. Folders without `.DAT`/`.meas`
 are skipped.
