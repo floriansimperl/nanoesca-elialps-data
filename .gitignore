@@ -1,6 +1,7 @@
 # General files
 .DS_Store
 src/__pycache__/
+src/pynxtools_nanoesca/__pycache__/
 
 #zip files
 /20240216_He_II_nxs.zip
@@ -26,5 +27,8 @@ src/__pycache__/
 /data/20240217_He_I/
 /data/20240216_He_II/
 /data/List_of_RAW_ELI_Data_Carbon.txt
+/data/20240308_RABBITT_XUV-IR_60-2eV/
+/data/20251018_RABBITT_XUV-IR_59-8eV/
+/20240308_RABBITT_XUV-IR_60-2eV_nxs/
 05_nxs_out/
 
